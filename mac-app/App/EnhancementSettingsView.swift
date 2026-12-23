@@ -32,13 +32,6 @@ struct EnhancementSettingsView: View {
                     }
                     .pickerStyle(.segmented)
 
-                    Picker("Noise reduction", selection: adjustment(\.noiseReduction)) {
-                        Text("Off").tag(NoiseReductionLevel.off)
-                        Text("Fast").tag(NoiseReductionLevel.fast)
-                        Text("Balanced").tag(NoiseReductionLevel.balanced)
-                        Text("Quality").tag(NoiseReductionLevel.quality)
-                    }
-
                     DisclosureGroup("Image adjustments") {
                         slider("Color temperature", \.temperature, -1...1)
                         slider("Tint", \.tint, -1...1)
@@ -48,6 +41,12 @@ struct EnhancementSettingsView: View {
                         slider("Contrast", \.contrast, 0.5...1.5)
                         slider("Saturation", \.saturation, 0...2)
                         slider("Sharpness", \.sharpness, 0...1)
+                    }
+                    Picker("Noise reduction", selection: adjustment(\.noiseReduction)) {
+                        Text("Off").tag(NoiseReductionLevel.off)
+                        Text("Fast").tag(NoiseReductionLevel.fast)
+                        Text("Balanced").tag(NoiseReductionLevel.balanced)
+                        Text("Quality").tag(NoiseReductionLevel.quality)
                     }
                 }
 
