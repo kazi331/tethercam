@@ -22,6 +22,23 @@ public enum LinkState: Equatable, Sendable {
 
 /// Tunables of the receiver. Defaults mirror the OBS plugin; tests shorten the
 /// deadlines to keep the suite fast.
+/// What the Mac asks the phone to send. The virtual camera stays 1920x1080.
+public enum StreamResolution: String, CaseIterable, Identifiable, Sendable {
+    case auto, fullHD, qhd, uhd
+
+    public var id: String { rawValue }
+
+    /// nil = keep the automatic per-transport choice.
+    public var size: (width: UInt16, height: UInt16)? {
+        switch self {
+        case .auto: return nil
+        case .fullHD: return (1920, 1080)
+        case .qhd: return (2560, 1440)
+        case .uhd: return (3840, 2160)
+        }
+    }
+}
+
 public struct ReceiverConfig: Equatable, Sendable {
     public var endpoint: Endpoint
     /// Camera id from HELLO to request; nil picks the first camera the phone lists.
@@ -33,6 +50,8 @@ public struct ReceiverConfig: Equatable, Sendable {
     /// When true, automatically requests 4K supersampling (3840x2160 @ 35 Mbps)
     /// over USB and high-bitrate 1080p (1920x1080 @ 20 Mbps) over Wi-Fi.
     public var adaptiveQuality: Bool = true
+    /// A resolution picked by the user; overrides the automatic size.
+    public var resolution: StreamResolution = .auto
     /// Always sent as flags 0: the virtual camera carries no audio (PROTOCOL.md 4.2).
     public var startFlags: UInt8 = 0
     public var helloTimeout: TimeInterval = 5

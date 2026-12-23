@@ -123,6 +123,8 @@ final class AppState: ObservableObject {
     @Published var isCheckingForUpdates = false
 
     @Published var connectionMode: ConnectionMode
+    @Published var streamResolution = UserDefaults.standard.string(forKey: "streamResolution")
+        .flatMap(StreamResolution.init(rawValue:)) ?? .auto
     @Published var selectedWifiDevice: String?
     @Published var manualWifiHost: String
     @Published var discoveredWifiDevices: [WiFiDevice] = []
@@ -556,6 +558,14 @@ final class AppState: ObservableObject {
         restartPipeline()
     }
 
+    /// The size is sent with START, so a change reconnects to the phone.
+    func setStreamResolution(_ resolution: StreamResolution) {
+        guard streamResolution != resolution else { return }
+        streamResolution = resolution
+        UserDefaults.standard.set(resolution.rawValue, forKey: "streamResolution")
+        restartPipeline()
+    }
+
     func selectWifiDevice(_ name: String?) {
         selectedWifiDevice = name
         UserDefaults.standard.set(name, forKey: Self.selectedWifiDeviceKey)
@@ -625,7 +635,8 @@ final class AppState: ObservableObject {
                                  fallbackHost: wifiHost, port: wifiPort)
             }
         }
-        let pipeline = CameraPipeline(endpoint: endpoint, clientVersion: versionString)
+        let pipeline = CameraPipeline(endpoint: endpoint, clientVersion: versionString,
+                                      resolution: streamResolution)
         pipeline.onLog = { [log] line in log.info("\(line)") }
         pipeline.onStatus = { [weak self] st in
             Task { @MainActor in self?.status = st }

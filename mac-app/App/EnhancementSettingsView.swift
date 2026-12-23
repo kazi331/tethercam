@@ -27,6 +27,7 @@ struct EnhancementSettingsView: View {
                         Text("Natural").tag(EnhancementPreset.natural)
                         Text("Low Light").tag(EnhancementPreset.lowLight)
                         Text("Studio").tag(EnhancementPreset.studio)
+                        Text("Cool").tag(EnhancementPreset.cool)
                         Text("Custom").tag(EnhancementPreset.custom)
                     }
                     .pickerStyle(.segmented)

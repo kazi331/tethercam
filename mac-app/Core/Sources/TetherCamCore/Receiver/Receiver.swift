@@ -309,9 +309,9 @@ public final class Receiver: @unchecked Sendable {
             } catch {
                 log("sending CLIENT_INFO failed (non-fatal): \(error)")
             }
-            let reqWidth: UInt16
-            let reqHeight: UInt16
-            let reqBitrate: UInt32
+            var reqWidth: UInt16
+            var reqHeight: UInt16
+            var reqBitrate: UInt32
             if config.adaptiveQuality {
                 switch activeTransport {
                 case .usb:
@@ -321,6 +321,10 @@ public final class Receiver: @unchecked Sendable {
                 }
             } else {
                 reqWidth = config.width; reqHeight = config.height; reqBitrate = config.bitrateKbps
+            }
+            if let size = config.resolution.size {
+                (reqWidth, reqHeight) = (size.width, size.height)
+                reqBitrate = activeTransport == .usb ? 35_000 : 20_000
             }
             let start = StartMessage(cameraId: camId, width: reqWidth, height: reqHeight,
                                      fps: config.fps, bitrateKbps: reqBitrate,

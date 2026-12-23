@@ -30,7 +30,7 @@ public enum ProcessingResolution: Int, Codable, CaseIterable, Sendable {
 }
 
 public enum EnhancementPreset: String, Codable, CaseIterable, Sendable {
-    case natural, lowLight, studio, custom
+    case natural, lowLight, studio, cool, custom
 }
 
 public struct ImageAdjustments: Codable, Equatable, Sendable {
@@ -82,6 +82,21 @@ public struct ImageAdjustments: Codable, Equatable, Sendable {
     }()
 }
 
+extension ImageAdjustments {
+    public static let cool: ImageAdjustments = {
+        var a = ImageAdjustments()
+        a.temperature = -1.0
+        a.tint = 0.02
+        a.exposure = 0.06
+        a.shadows = 0.31
+        a.highlights = 0.21
+        a.contrast = 1.06
+        a.saturation = 1.08
+        a.sharpness = 0.52
+        return a
+    }()
+}
+
 public struct EnhancementSettings: Codable, Equatable, Sendable {
     public var isEnabled = false
     public private(set) var preset: EnhancementPreset = .natural
@@ -99,6 +114,7 @@ public struct EnhancementSettings: Codable, Equatable, Sendable {
         case .natural: adjustments = .natural
         case .lowLight: adjustments = .lowLight
         case .studio: adjustments = .studio
+        case .cool: adjustments = .cool
         case .custom: adjustments = customAdjustments
         }
     }

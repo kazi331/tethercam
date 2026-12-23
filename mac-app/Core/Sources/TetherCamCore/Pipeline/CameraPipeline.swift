@@ -186,8 +186,10 @@ public final class CameraPipeline: @unchecked Sendable {
 
     /// - Parameter clientVersion: goes out in CLIENT_INFO (PROTOCOL.md 4.11) so
     ///   the phone can name this receiver; the host fills it from `Bundle.main`.
-    public init(endpoint: Endpoint, clientVersion: String = "0") {
+    public init(endpoint: Endpoint, clientVersion: String = "0",
+                resolution: StreamResolution = .auto) {
         var config = ReceiverConfig(endpoint: endpoint)
+        config.resolution = resolution
         config.clientVersion = clientVersion
         receiver = Receiver(config: config)
         receiver.onLog = { [weak self] line in self?.onLog?("receiver: \(line)") }

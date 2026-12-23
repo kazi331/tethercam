@@ -119,16 +119,32 @@ struct MenuBarView: View {
 
     private var connectionSection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Picker("Connection", selection: Binding(
-                get: { state.connectionMode },
-                set: { state.setConnectionMode($0) }
-            )) {
-                Text("Auto").tag(AppState.ConnectionMode.auto)
-                Text("USB").tag(AppState.ConnectionMode.usb)
-                Text("Wi-Fi").tag(AppState.ConnectionMode.wifi)
+            HStack(spacing: 6) {
+                Picker("Connection", selection: Binding(
+                    get: { state.connectionMode },
+                    set: { state.setConnectionMode($0) }
+                )) {
+                    Text("Auto").tag(AppState.ConnectionMode.auto)
+                    Text("USB").tag(AppState.ConnectionMode.usb)
+                    Text("Wi-Fi").tag(AppState.ConnectionMode.wifi)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+
+                Picker("Stream resolution", selection: Binding(
+                    get: { state.streamResolution },
+                    set: { state.setStreamResolution($0) }
+                )) {
+                    Text("Auto").tag(StreamResolution.auto)
+                    Text("HD").tag(StreamResolution.fullHD)
+                    Text("2K").tag(StreamResolution.qhd)
+                    Text("4K").tag(StreamResolution.uhd)
+                }
+                .pickerStyle(.menu)
+                .labelsHidden()
+                .fixedSize()
+                .help("Resolution requested from the iPhone. The Mac camera stays 1080p.")
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
 
             if state.connectionMode != .usb {
                 HStack(spacing: 6) {
