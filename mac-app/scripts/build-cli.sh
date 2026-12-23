@@ -172,6 +172,7 @@ swiftc \
   -framework CoreMedia \
   -framework CoreVideo \
   -framework VideoToolbox \
+  -framework Metal \
   -framework CoreImage \
   -framework CoreGraphics \
   -framework Foundation \

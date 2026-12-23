@@ -11,6 +11,10 @@ OBS plugin (`obs-plugin/`, GPL-2.0-or-later). A tag `vX.Y.Z` releases them toget
 
 ## [Unreleased]
 
+### Added
+
+- macOS app: optional GPU image enhancement (Settings > Image Enhancement), off by default.
+
 ## [0.4.0] - 2026-09-10
 
 ### Added

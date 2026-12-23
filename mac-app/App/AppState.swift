@@ -98,6 +98,7 @@ final class AppState: ObservableObject {
 
     enum SettingsTab: Hashable {
         case general
+        case enhancement
         case setup
     }
 
@@ -126,6 +127,9 @@ final class AppState: ObservableObject {
     @Published var manualWifiHost: String
     @Published var discoveredWifiDevices: [WiFiDevice] = []
 
+    /// Settings and engine of the optional image enhancement.
+    let enhancement: EnhancementController
+
     /// HOST:PORT from `--debug-tcp`, nil when the usbmux path is used.
     let debugTCP: String?
     /// `--headless`: no interaction expected, state changes go to stderr.
@@ -141,6 +145,7 @@ final class AppState: ObservableObject {
     private let deviceWatcher = DevicePresenceWatcher()
 
     init(arguments: [String]) {
+        enhancement = EnhancementController()
         headless = arguments.contains(TetherCamContract.headlessFlag)
         activateOnStart = !arguments.contains(Self.noActivateFlag)
         if let index = arguments.firstIndex(of: TetherCamContract.debugTCPFlag),
@@ -626,6 +631,7 @@ final class AppState: ObservableObject {
             Task { @MainActor in self?.status = st }
         }
         self.pipeline = pipeline
+        enhancement.attach(pipeline)
         pipeline.start()
     }
 

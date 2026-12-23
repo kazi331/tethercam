@@ -103,15 +103,21 @@ struct OnboardingWindow: View {
             switch state.settingsTab {
             case .general:
                 SettingsGeneralTab()
+            case .enhancement:
+                EnhancementSettingsView()
+                    .environmentObject(state.enhancement)
             case .setup:
                 setupGuideTab
             }
         }
-        .frame(minWidth: 540, minHeight: 500)
+        // Wide enough that the three centred tabs clear the window title;
+        // otherwise macOS can hide the whole group.
+        .frame(minWidth: 680, minHeight: 500)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("", selection: $state.settingsTab) {
                     Text("Settings").tag(AppState.SettingsTab.general)
+                    Text("Enhancement").tag(AppState.SettingsTab.enhancement)
                     Text("Setup Guide").tag(AppState.SettingsTab.setup)
                 }
                 .pickerStyle(.segmented)

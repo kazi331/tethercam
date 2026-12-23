@@ -175,6 +175,14 @@ public final class CameraPipeline: @unchecked Sendable {
     private var running = false
     private var retryGeneration = 0
     private var idleDetector = SinkIdleDetector()
+    private var activeEnhancer: EnhancementEngine?
+
+    /// Optional image enhancement between decoder/scaler and sink. nil (the
+    /// default) is the original path: frames go straight to the sink.
+    public var enhancer: EnhancementEngine? {
+        get { lock.withLock { activeEnhancer } }
+        set { lock.withLock { activeEnhancer = newValue } }
+    }
 
     /// - Parameter clientVersion: goes out in CLIENT_INFO (PROTOCOL.md 4.11) so
     ///   the phone can name this receiver; the host fills it from `Bundle.main`.
@@ -214,8 +222,8 @@ public final class CameraPipeline: @unchecked Sendable {
                 $0.noConsumer = idle && $0.camera == .ready
             }
         }
-        receiver.onFrame = { [weak self] buffer, _ in
-            self?.handle(frame: buffer)
+        receiver.onFrame = { [weak self] buffer, ptsUs in
+            self?.handle(frame: buffer, capturePtsUs: ptsUs)
         }
     }
 
@@ -278,6 +286,7 @@ public final class CameraPipeline: @unchecked Sendable {
         guard !sink.isConnected else { return }
         do {
             try sink.connect()
+            enhancer?.resetBuffers()
             onLog?("sink connected to the TetherCam camera")
             update { $0.camera = .ready }
             return
@@ -294,9 +303,10 @@ public final class CameraPipeline: @unchecked Sendable {
         }
     }
 
-    private func handle(frame: CVPixelBuffer) {
+    private func handle(frame: CVPixelBuffer, capturePtsUs: Int64) {
         lock.lock()
         status.received += 1
+        let enhancer = activeEnhancer
         lock.unlock()
         // PTS policy: the phone's pts is on its own capture clock; the extension
         // forwards whatever pts it gets and camera clients (Zoom, FaceTime, ffmpeg)
@@ -305,7 +315,15 @@ public final class CameraPipeline: @unchecked Sendable {
         // drift, no offset estimation, at most one frame of jitter.
         let host = CMClockGetTime(CMClockGetHostTimeClock())
         let hostUs = Int64(CMTimeGetSeconds(host) * 1_000_000)
-        sink.push(frame, ptsUs: hostUs)
+        guard let enhancer else {
+            sink.push(frame, ptsUs: hostUs)
+            return
+        }
+        // The capture pts only paces the optional frame rate limit; the published
+        // pts stays the host arrival time, as above.
+        enhancer.process(frame, capturePtsUs: capturePtsUs) { [weak self] output in
+            self?.sink.push(output, ptsUs: hostUs)
+        }
     }
 
     // MARK: - Status

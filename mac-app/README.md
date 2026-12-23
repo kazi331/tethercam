@@ -60,6 +60,16 @@ Troubleshooting:
 - **Nothing arrives:** open TetherCam on the phone and leave it in the foreground,
   iOS suspends the listener in the background.
 
+## Image enhancement (optional)
+
+Settings > Image Enhancement. Off by default; while off no engine exists and
+frames go from the scaler straight to the sink. While on, one Metal compute pass
+runs between scaler and sink (a second one only when processing below 1080p).
+At most one frame is in flight; a frame arriving while the GPU is busy is
+dropped, never queued. Failures publish the original frame. The frame rate
+setting is a cap only: the camera contract remains 1920x1080 at 30 fps.
+Code: `Core/Sources/TetherCamCore/ImageEnhancement/`.
+
 ## Layout (developers)
 
 `Core/` is the SwiftPM package (`TetherCamContract` = identifiers and the
