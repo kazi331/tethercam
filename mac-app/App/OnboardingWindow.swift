@@ -325,6 +325,8 @@ final class OnboardingWindowController {
             w.toolbarStyle = .unified
             w.isReleasedWhenClosed = false
             w.center()
+            w.hasShadow = false
+            w.animationBehavior = .documentWindow
             window = w
         }
         window?.makeKeyAndOrderFront(nil)
